@@ -1872,12 +1872,12 @@
     const InternalBorrowingRouter: React.FC<BorrowingPageProps> = ({ userData, onBack }) => {
         const location = useLocation();
         const navigate = useNavigate();
-        
-    const [books, setBooks] = useState<Book[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-    // Global filter state (lifted up from BookList to allow backend re-fetch when changed)
-    const [activeFilter, setActiveFilter] = useState<string>('Semua');
+
+        const [books, setBooks] = useState<Book[]>([]);
+        const [isLoading, setIsLoading] = useState(true);
+        const [error, setError] = useState<string | null>(null);
+        // Global filter state (lifted up from BookList to allow backend re-fetch when changed)
+        const [activeFilter, setActiveFilter] = useState<string>('Semua');
 
         // Update URL untuk borrowing page
         useEffect(() => {
@@ -1927,10 +1927,15 @@
 
         const currentPath = location.pathname.startsWith('/book/') ? '/' : location.pathname;
 
+        // Routing logic: show loans page if path is /loans
+        if (location.pathname === '/loans') {
+            return <PendingLoans userData={userData} onBack={onBack} />;
+        }
+
+        // Default: show book list
         return (
             <div className="borrowing-page-wrapper-v5">
                 <div className="borrowing-page-container-v5">
-                    {/* Langsung render BookList, bisa tambahkan logika untuk BookDetail/PendingLoans jika perlu */}
                     <BookList 
                         books={books} 
                         isLoading={isLoading} 
