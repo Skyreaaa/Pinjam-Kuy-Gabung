@@ -140,6 +140,11 @@ const AdminDashboard: React.FC = () => {
     const [isMirrored, setIsMirrored] = useState(false);
     const [videoKey, setVideoKey] = useState(0); // Key to force video re-render
 
+    // Update URL untuk admin dashboard
+    useEffect(() => {
+        window.history.replaceState(null, '', '/admin');
+    }, []);
+
     const { ref: zxingRef } = useZxing({
         onDecodeResult: (result) => {
             // Ignore decode events when scanning is paused

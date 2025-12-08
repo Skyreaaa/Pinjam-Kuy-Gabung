@@ -67,6 +67,11 @@ const NotificationHistory: React.FC<NotificationHistoryProps> = ({ onBack }) => 
   const [showFilterMenu, setShowFilterMenu] = useState(false);
   const [selectedProof, setSelectedProof] = useState<NotificationItem | null>(null);
 
+  // Update URL untuk notification history page
+  useEffect(() => {
+    window.history.replaceState(null, '', '/notification-history');
+  }, []);
+
   useEffect(() => {
     (async () => {
       setLoading(true);

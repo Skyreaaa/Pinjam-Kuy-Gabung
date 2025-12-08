@@ -122,6 +122,11 @@ const Profile: React.FC<ProfileProps> = ({
   const [fileToCrop, setFileToCrop] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Update URL untuk profile page
+  useEffect(() => {
+    window.history.replaceState(null, '', '/profile');
+  }, []);
+
   useEffect(() => {
     setEditedUsername(userData.username || '');
     setEditedFakultas(userData.fakultas || '');

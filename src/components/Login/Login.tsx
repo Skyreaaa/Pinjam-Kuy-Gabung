@@ -1,36 +1,51 @@
-// File: components/Login/Login.tsx (SUDAH DIPERBAIKI)
-import React, { useState } from 'react';
-// Gunakan service terpusat
+import React, { useState, useEffect } from 'react';
 import { authApi } from '../../services/api';
-import './Login.css'; // Asumsi file CSS ada
+import './Login.css';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
+import depanPerpusImg from '../../assets/depan-perpus.png';
+import dalamPerpusImg from '../../assets/dalam-perpus.png';
+import kasirPerpusImg from '../../assets/kasir-perpus.png';
+import lt2PerpusImg from '../../assets/lt2-perpus.png';
+import logoImg from '../../assets/Logo-nobg.png';
 
-// Definisikan interface untuk data pengguna yang diharapkan dari backend
 interface UserData {
   id: string;
   npm: string;
-  role: 'admin' | 'user'; // Asumsi role bisa 'admin' atau 'user'
+  role: 'admin' | 'user';
   [key: string]: any;
 }
 
 interface LoginSuccessData {
   token: string;
   userData: UserData;
-  redirectPath: string; // Tambahkan properti ini
+  redirectPath: string;
 }
 
 interface LoginProps {
-  onLogin: (data: LoginSuccessData) => void; // Perbarui tipe data
+  onLogin: (data: LoginSuccessData) => void;
 }
 
-// Tidak perlu hardcode API_URL lagi karena sudah dihandle oleh service layer
+const slideshowImages = [depanPerpusImg, dalamPerpusImg, kasirPerpusImg, lt2PerpusImg];
 
-const Login: React.FC<LoginProps> = ({ onLogin }: LoginProps) => {
+const Login: React.FC<LoginProps> = ({ onLogin }) => {
   const [npm, setNpm] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [fade, setFade] = useState(true);
+
+  useEffect(() => {
+    window.history.replaceState(null, '', '/login');
+  }, []);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentImageIndex((prevIndex) => (prevIndex + 1) % slideshowImages.length);
+    }, 5000); // Ganti gambar setiap 5 detik
+    return () => clearInterval(interval);
+  }, []);
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
@@ -40,45 +55,57 @@ const Login: React.FC<LoginProps> = ({ onLogin }: LoginProps) => {
     e.preventDefault();
     setError(null);
     setLoading(true);
-
     try {
-      // ✅ API CALL SESUNGGUHNYA ke /api/auth/login
       const { token, userData } = await authApi.login(npm, password);
-      
-      // --- LOGIC PERBAIKAN: Tentukan Jalur Redirect ---
-      let redirectPath: string;
-      if (userData && userData.role === 'admin') {
-        redirectPath = 'admin-dashboard'; // Arahkan admin ke 'admin-dashboard'
-      } else {
-        redirectPath = 'home'; // Arahkan user biasa ke 'home'
-      }
-      // ------------------------------------------------
-      
-      // Meneruskan token, data pengguna, dan jalur redirect ke App.tsx
+      const redirectPath = userData && userData.role === 'admin' ? 'admin-dashboard' : 'home';
       onLogin({ token, userData, redirectPath }); 
-      
     } catch (err: any) {
-      // Menangani error 401 atau 500 dari backend
       const message = err.response?.data?.message || 'Gagal masuk. Periksa NPM dan kata sandi Anda atau koneksi server.';
       setError(message);
     } finally {
       setLoading(false);
     }
   };
-  
+
   return (
-    <div className="login-container">
-      <div className="login-card">
+    <div className="login-container" style={{ height: '100vh', width: '100%' }}>
+      <div className="login-bg-slideshow-wrapper">
+        {slideshowImages.map((img, idx) => (
+          <div
+            key={idx}
+            className={`login-bg-slideshow${idx === currentImageIndex ? ' active' : ''}`}
+            style={{
+              backgroundImage: `url(${img})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              backgroundRepeat: 'no-repeat',
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              height: '100vh',
+              zIndex: 0
+            }}
+          />
+        ))}
+        <div className="login-bg-blur" />
+      </div>
+      <div className="login-card" style={{ position: 'relative', zIndex: 1 }}>
         <div className="login-header">
-          <img src="/Logo.png" alt="PinjamKuy Logo" className="logo" /> 
-          <div className="greeting">
-            <h1>Halo, Selamat Datang!</h1>
-            <p>Silakan masuk untuk melanjutkan</p>
-          </div>
+          <img src={logoImg} alt="PinjamKuy Logo" className="logo" />
+          <h1>Halo, Selamat Datang!</h1>
+          <p>Silakan masuk untuk melanjutkan</p>
         </div>
         <form className="login-form" onSubmit={handleSubmit}>
           <div className="form-group">
-            <input type="text" id="npm" placeholder="NPM" value={npm} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNpm(e.target.value)} required />
+            <input 
+              type="text" 
+              id="npm" 
+              placeholder="NPM" 
+              value={npm} 
+              onChange={(e) => setNpm(e.target.value)} 
+              required 
+            />
           </div>
           <div className="form-group">
             <div className="password-input-wrapper">

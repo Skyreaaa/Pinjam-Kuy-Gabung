@@ -1,3 +1,30 @@
+.login-bg-slideshow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  transition: opacity 1s cubic-bezier(0.4,0,0.2,1);
+  opacity: 1;
+}
+.login-bg-slideshow.fade-in {
+  opacity: 1;
+}
+.login-bg-slideshow.fade-out {
+  opacity: 0;
+}
+.login-bg-blur {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  backdrop-filter: blur(8px) brightness(0.7);
+  -webkit-backdrop-filter: blur(8px) brightness(0.7);
+}
 /* Import Google Fonts */
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 
@@ -15,26 +42,32 @@
 }
 
 /* --- Tampilan Default (Mobile-First) --- */
-body {
+body, html {
   font-family: 'Poppins', sans-serif;
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  width: 100%;
+  height: 100%;
   background-color: var(--bg-light);
-  display: flex;
-  justify-content: center;
-  align-items: center;
+}
+
+#root {
+  width: 100%;
+  height: 100%;
   min-height: 100vh;
-  overflow: hidden;
 }
 
 .login-container {
-  position: relative;
+  position: fixed;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
+  overflow: hidden;
 }
 
 /* --- Latar Belakang Hero dengan Pola (dari logo) --- */
@@ -55,7 +88,9 @@ body {
 .login-card {
   position: relative;
   z-index: 1;
-  background-color: var(--card-bg);
+  background-color: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-radius: 20px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
   padding: 28px 25px;
@@ -75,7 +110,7 @@ body {
   margin-bottom: 20px;
 }
 
-.login-header h2 {
+.login-header h1 {
   font-size: 1.8em;
   color: var(--text-dark);
   margin-bottom: 5px;
@@ -141,7 +176,7 @@ input[type="password"]:focus {
 
 .form-options {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
   margin-bottom: 25px;
   font-size: 0.9em;
@@ -159,17 +194,6 @@ input[type="password"]:focus {
 
 .remember-me label {
   color: var(--text-medium);
-}
-
-.forgot-password {
-  color: var(--primary-blue);
-  text-decoration: none;
-  font-weight: 500;
-  transition: color 0.2s ease;
-}
-
-.forgot-password:hover {
-  color: var(--accent-dark-blue);
 }
 
 .login-button {
@@ -247,7 +271,7 @@ input[type="password"]:focus {
     padding: 25px;
     max-width: 400px;
   }
-  .login-header h2 {
+  .login-header h1 {
     font-size: 2em;
   }
 }
@@ -257,7 +281,24 @@ input[type="password"]:focus {
     padding: 30px;
     max-width: 450px;
   }
-  .login-header h2 {
+  .login-header h1 {
     font-size: 2.2em;
   }
+}
+
+.login-bg-slideshow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  transition: opacity 0.4s ease;
+  opacity: 1;
+}
+.login-bg-slideshow.fade-in {
+  opacity: 1;
+}
+.login-bg-slideshow.fade-out {
+  opacity: 0;
 }

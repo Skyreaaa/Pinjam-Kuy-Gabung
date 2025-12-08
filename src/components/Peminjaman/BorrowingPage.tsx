@@ -21,6 +21,8 @@
     import ceriaIcon from '../../assets/ceria.png';
     import logoIcon from '../../assets/Logo.png'; 
 
+
+
     // --- KONSTANTA & HELPER ---
     const getToken = () => localStorage.getItem('token');
     const PENALTY_PER_DAY = 2000;
@@ -79,7 +81,7 @@
         const daysLate = Math.max(0, differenceInCalendarDays(effective, dueDate));
         return daysLate * PENALTY_PER_DAY;
     };
-    interface BorrowingPageProps { 
+    export interface BorrowingPageProps { 
         userData: UserData; 
         onBack: () => void; 
         loans?: Loan[]; // opsional: daftar pinjaman yang sudah dimiliki (dummy / preloaded)
@@ -151,6 +153,7 @@
         // optional lifted filter state
         activeFilterExternal?: string;
         setActiveFilterExternal?: (f: string) => void;
+         onBookClick?: (id: number) => void;
     }
 
     const BookCardV5: React.FC<{ book: Book, onClick: () => void }> = ({ book, onClick }) => {
@@ -203,7 +206,7 @@
         );
     };
 
-    const BookList: React.FC<BookListProps> = ({ books, isLoading, error, currentPath, onBack, fetchBooks, activeFilterExternal, setActiveFilterExternal }) => {
+    const BookList: React.FC<BookListProps> = ({ books, isLoading, error, currentPath, onBack, fetchBooks, activeFilterExternal, setActiveFilterExternal, onBookClick }) => {
         const navigate = useNavigate();
         const [searchTerm, setSearchTerm] = useState('');
         const [activeFilter, setActiveFilterLocal] = useState('Semua');
@@ -274,7 +277,7 @@
                     ) : (
                         <div className="book-cards-v5">
                             {filteredAndSortedBooks.map(book => (
-                                <BookCardV5 key={book.id} book={book} onClick={() => navigate(`/book/${book.id}`)} />
+                                <BookCardV5 key={book.id} book={book} onClick={() => onBookClick ? onBookClick(book.id) : navigate(`/book/${book.id}`)} />
                             ))}
                             {isLoading && books.length > 0 && <p className="loading-bar">Memperbarui data...</p>}
                         </div>
@@ -1876,6 +1879,11 @@
     // Global filter state (lifted up from BookList to allow backend re-fetch when changed)
     const [activeFilter, setActiveFilter] = useState<string>('Semua');
 
+        // Update URL untuk borrowing page
+        useEffect(() => {
+            window.history.replaceState(null, '', '/borrowing');
+        }, []);
+
         const fetchBooks = useCallback(async (overrideFilter?: string) => {
             const filter = (overrideFilter || activeFilter);
             setIsLoading(true);
@@ -1922,36 +1930,17 @@
         return (
             <div className="borrowing-page-wrapper-v5">
                 <div className="borrowing-page-container-v5">
-                    <Routes>
-                        <Route 
-                            path="/" 
-                            element={<BookList 
-                                        books={books} 
-                                        isLoading={isLoading} 
-                                        error={error} 
-                                        currentPath={currentPath} 
-                                        onBack={onBack} 
-                                        fetchBooks={fetchBooks} 
-                                        // pass through filter state so BookList can control it
-                                        activeFilterExternal={activeFilter}
-                                        setActiveFilterExternal={setActiveFilter}
-                                    />} 
-                        />
-                        <Route 
-                            path="/book/:bookId" 
-                            element={<BookDetail 
-                                        userData={userData} 
-                                        allBooks={books} 
-                                    />} 
-                        />
-                        <Route 
-                            path="/loans" 
-                            element={<PendingLoans 
-                                        userData={userData} 
-                                        onBack={onBack}
-                                    />} 
-                        />
-                    </Routes>
+                    {/* Langsung render BookList, bisa tambahkan logika untuk BookDetail/PendingLoans jika perlu */}
+                    <BookList 
+                        books={books} 
+                        isLoading={isLoading} 
+                        error={error} 
+                        currentPath={currentPath} 
+                        onBack={onBack} 
+                        fetchBooks={fetchBooks} 
+                        activeFilterExternal={activeFilter}
+                        setActiveFilterExternal={setActiveFilter}
+                    />
                 </div>
             </div>
         );
@@ -1961,12 +1950,13 @@
     // ==========================================================
     // KOMPONEN UTAMA
     // ==========================================================
-    const BorrowingPage: React.FC<BorrowingPageProps> = (props) => {
-        return (
-            <BrowserRouter>
-                <InternalBorrowingRouter {...props} />
-            </BrowserRouter>
-        );
-    };
+// ==========================================================
+// KOMPONEN UTAMA
+// ==========================================================
+const BorrowingPage: React.FC<BorrowingPageProps> = (props) => {
+    // You can pass userData, onBack, etc. via props
+    // This component renders the internal router and all borrowing logic
+    return <InternalBorrowingRouter {...props} />;
+};
 
-    export default BorrowingPage;
+export default BorrowingPage;

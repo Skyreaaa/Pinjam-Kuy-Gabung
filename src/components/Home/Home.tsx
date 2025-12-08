@@ -56,6 +56,11 @@ const Home: React.FC<HomeProps> = ({
   const [activeLoansCount, setActiveLoansCount] = useState<number>(active_loans_count);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
   
+  // Update URL untuk home page
+  useEffect(() => {
+    window.history.replaceState(null, '', '/home');
+  }, []);
+
   // Ambil denda aktif (kombinasi denda berjalan + belum dibayar) saat mount / saat denda berubah
   useEffect(() => {
     let isMounted = true;

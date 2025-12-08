@@ -102,7 +102,16 @@ export const bookApi = {
     const qs = params.length ? `?${params.join('&')}` : '';
     return api.get<BookDto[]>(`/books${qs}`).then(r => r.data);
   },
+  // Public endpoint - no authentication required
+  listPublic: (search?: string, category?: string) => {
+    const params: string[] = [];
+    if (search) params.push(`search=${encodeURIComponent(search)}`);
+    if (category) params.push(`category=${encodeURIComponent(category)}`);
+    const qs = params.length ? `?${params.join('&')}` : '';
+    return api.get<BookDto[]>(`/books/public${qs}`).then(r => r.data);
+  },
   detail: (id: number | string) => api.get<BookDto>(`/books/${id}`).then(r => r.data),
+  detailPublic: (id: number | string) => api.get<BookDto>(`/books/public/${id}`).then(r => r.data),
   create: (formData: FormData) => api.post('/books', formData, { headers: { 'Content-Type': 'multipart/form-data' } }).then(r => r.data),
   update: (id: number, formData: FormData) => api.put(`/books/${id}`, formData, { headers: { 'Content-Type': 'multipart/form-data' } }).then(r => r.data),
   remove: (id: number) => api.delete(`/books/${id}`).then(r => r.data),

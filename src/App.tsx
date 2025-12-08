@@ -4,12 +4,17 @@ import GlobalNotificationListener from './components/common/GlobalNotificationLi
 import { profileApi } from './services/api';
 import SplashScreen from './components/SplashScreen';
 import Login from './components/Login/Login';
+import LandingPage from './components/LandingPage/LandingPage';
+import Information from './components/LandingPage/Information';
+import BookCollectionPage from './components/BookCollection/BookCollectionPage';
 import Home from './components/Home/Home';
 import Profile from './components/Profile/Profile';
 // Asumsi komponen-komponen ini ada:
+
 import AdminDashboard from './components/DashboardAdmin/AdminDashboard'; 
 import BorrowingPage, { Loan } from './components/Peminjaman/BorrowingPage'; 
 import NotificationHistory from './components/Peminjaman/NotificationHistory';
+import { BrowserRouter } from 'react-router-dom';
 
 import defaultAvatar from './assets/Avatar.jpg'; 
 import { API_BASE_URL } from './config/api';
@@ -23,7 +28,7 @@ function App() {
   const [showSplash, setShowSplash] = useState(true);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userData, setUserData] = useState<any>(null);
-  const [currentPage, setCurrentPage] = useState('home');
+  const [currentPage, setCurrentPage] = useState('landing'); // Mulai dari landing page
   const [profilePhoto, setProfilePhoto] = useState<string | null>(defaultAvatar);
   const [loans, setLoans] = useState<Loan[]>(INITIAL_DUMMY_LOANS); 
 
@@ -34,6 +39,41 @@ function App() {
     return userDataStr ? JSON.parse(userDataStr) : null;
   };
   
+  // Navigation dengan browser history API
+  const navigateTo = useCallback((page: string) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' }); // Selalu scroll ke atas saat pindah page
+    window.history.pushState({ page }, '', `/${page}`);
+  }, []);
+  
+  // Handle browser back/forward button
+  useEffect(() => {
+    const handlePopState = (event: PopStateEvent) => {
+      if (event.state && event.state.page) {
+        setCurrentPage(event.state.page);
+      } else {
+        // Jika tidak ada state, gunakan URL path
+        const path = window.location.pathname.replace('/', '') || 'landing';
+        setCurrentPage(path);
+      }
+    };
+    
+    // Set initial state
+    window.history.replaceState({ page: currentPage }, '', `/${currentPage}`);
+    
+    // Listen untuk browser back/forward button
+    window.addEventListener('popstate', handlePopState);
+    
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, []);
+  
+  // Go back menggunakan browser history
+  const goBack = useCallback(() => {
+    window.history.back();
+  }, []);
+  
   const handleLoanAdded = useCallback((newLoan: Loan) => {
     setLoans((prevLoans: Loan[]) => [...prevLoans, newLoan]);
   }, []);
@@ -43,8 +83,10 @@ function App() {
     localStorage.removeItem('userData');
     setIsLoggedIn(false);
     setUserData(null);
-    setCurrentPage('home');
-    setProfilePhoto(defaultAvatar); 
+    setProfilePhoto(defaultAvatar);
+    // Navigate ke landing dan replace history
+    setCurrentPage('landing');
+    window.history.pushState({ page: 'landing' }, '', '/landing');
   }, []); 
   
   // ✅ LOGIC PERBAIKAN: Menerima redirectPath dan menggunakannya untuk setCurrentPage
@@ -60,7 +102,7 @@ function App() {
       setProfilePhoto(photoUrl);
       
       // Mengalihkan ke halaman yang ditentukan oleh Login.tsx
-      setCurrentPage(data.redirectPath);
+      navigateTo(data.redirectPath);
     }
   };
 
@@ -138,6 +180,8 @@ function App() {
         // Jika user adalah admin, pastikan dia tetap di dashboard admin saat refresh
         if (data.role === 'admin') {
             setCurrentPage('admin-dashboard');
+        } else {
+            setCurrentPage('home');
         }
 
       } catch (e) {
@@ -145,7 +189,9 @@ function App() {
         handleLogout();
       }
     } else {
+      // Jika belum login, tetap di landing page
       setProfilePhoto(defaultAvatar);
+      setCurrentPage('landing');
     }
     setTimeout(() => setShowSplash(false), 2000);
   }, [handleLogout, API_URL]); 
@@ -160,8 +206,48 @@ function App() {
     return <SplashScreen />; 
   }
 
-  if (!isLoggedIn) {
+  // Landing page sebagai halaman awal sebelum login
+  if (!isLoggedIn && currentPage === 'landing') {
+    return <LandingPage 
+      onNavigateToLogin={() => navigateTo('login')} 
+      onNavigateToCollection={() => navigateTo('collection')}
+      onNavigateToInformation={() => navigateTo('information')}
+    />;
+  }
+
+  // Halaman informasi (public, bisa diakses tanpa login)
+  if (currentPage === 'information') {
+    return <Information 
+      onBack={() => navigateTo('landing')}
+      onNavigateToLogin={() => navigateTo('login')}
+      onNavigateToCollection={() => navigateTo('collection')}
+      onNavigateToInformation={() => navigateTo('information')}
+    />;
+  }
+
+  // Halaman koleksi buku (public, bisa diakses tanpa login)
+  if (currentPage === 'collection') {
+    return <BookCollectionPage 
+      onNavigateToLogin={() => navigateTo('login')}
+      onNavigateToLanding={goBack}
+    />;
+  }
+
+  // Halaman login
+  if (!isLoggedIn && currentPage === 'login') {
     return <Login onLogin={handleLogin} />;
+  }
+
+  // Jika belum login tapi bukan di landing/login/collection/information, redirect ke landing
+  if (!isLoggedIn) {
+    if (currentPage !== 'landing' && currentPage !== 'login' && currentPage !== 'collection' && currentPage !== 'information') {
+      navigateTo('landing');
+    }
+    return <LandingPage 
+      onNavigateToLogin={() => navigateTo('login')}
+      onNavigateToCollection={() => navigateTo('collection')}
+      onNavigateToInformation={() => navigateTo('information')}
+    />;
   }
 
   // --- RENDERING ROUTE ---
@@ -171,14 +257,14 @@ function App() {
       page = (<Home
         userData={userData}
         profilePhoto={profilePhoto}
-        onMenuClick={setCurrentPage}
+        onMenuClick={navigateTo}
         onLogout={handleLogout}
       />);
       break;
     case 'borrowing-page': 
       page = (<BorrowingPage
         userData={userData}
-        onBack={() => setCurrentPage('home')}
+        onBack={goBack}
         loans={loans} 
         onLoanAdded={handleLoanAdded} 
       />);
@@ -189,12 +275,12 @@ function App() {
         profilePhoto={profilePhoto}
         onPhotoUpdate={handlePhotoUpdate} 
         onProfileSave={handleProfileSave} 
-        onBack={() => setCurrentPage('home')}
+        onBack={goBack}
         onDeletePhoto={handleDeletePhoto} 
       />);
       break;
     case 'notification-history':
-      page = (<NotificationHistory onBack={() => setCurrentPage('home')} />);
+      page = (<NotificationHistory onBack={goBack} />);
       break;
     case 'admin-dashboard':
       page = (<AdminDashboard />);
@@ -203,17 +289,17 @@ function App() {
       page = (<Home
         userData={userData}
         profilePhoto={profilePhoto}
-        onMenuClick={setCurrentPage}
+        onMenuClick={navigateTo}
         onLogout={handleLogout}
       />);
       break;
   }
 
   return (
-    <>
+    <BrowserRouter>
       {page}
       <GlobalNotificationListener />
-    </>
+    </BrowserRouter>
   );
 }
 
